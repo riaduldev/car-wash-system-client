@@ -19,6 +19,7 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   profile: "/profile",
+  bookings: "/bookings",
   dashboard: "/dashboard",
   forgotPassword: "/forgot-password",
   terms: "/terms",

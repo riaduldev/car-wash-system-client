@@ -1,24 +1,19 @@
 "use client";
 
-/**
- * Register form (static UI for now).
- *
- * handleSubmit() below is intentionally a stub: validate the values,
- * show a loading state, then — where marked TODO — call your real
- * auth API. Nothing here talks to a server yet.
- */
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   CircleAlert,
-  CircleCheck,
+  Image as ImageIcon,
   LoaderCircle,
   Mail,
   Phone,
   User,
 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -42,31 +37,53 @@ import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/components/ui/shared/site-navigation";
 import GoogleLoginButton from "./GoogleLoginButton";
 import PasswordInput from "./PasswordInput";
+import {
+  clearQueuedAuthSuccessToast,
+  handleAuthSuccess,
+  queueAuthSuccessToast,
+} from "./auth-success";
+import { authClient } from "@/lib/auth-client";
+import { getInitials } from "@/lib/initials";
 
 /* ------------------------------------------------------------------ */
 /* Types & validation                                                  */
 /* ------------------------------------------------------------------ */
 
 type RegisterValues = {
-  fullName: string;
+  name: string;
+  image?:string;
   email: string;
   phone: string;
   password: string;
   confirmPassword: string;
   agreeToTerms: boolean;
+  
 };
 
 type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function validateRegister(values: RegisterValues): RegisterErrors {
+/** True only for absolute http(s) URLs — the only kinds we accept as images. */
+function isValidHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+function validateRegister(
+  values: RegisterValues,
+  imageLoadFailed = false,
+): RegisterErrors {
   const errors: RegisterErrors = {};
 
-  if (!values.fullName.trim()) {
-    errors.fullName = "Full name is required.";
-  } else if (values.fullName.trim().length < 2) {
-    errors.fullName = "Please enter your full name.";
+  if (!values.name.trim()) {
+    errors.name = "Full name is required.";
+  } else if (values.name.trim().length < 2) {
+    errors.name = "Please enter your full name.";
   }
 
   if (!values.email.trim()) {
@@ -81,6 +98,17 @@ function validateRegister(values: RegisterValues): RegisterErrors {
     errors.phone = "Phone number is required.";
   } else if (phoneDigits.length < 11 || phoneDigits.length > 15) {
     errors.phone = "Enter a valid phone number.";
+  }
+
+  // Profile image is optional — but if given, it must be a loadable URL.
+  const imageUrl = values.image?.trim() ?? "";
+  if (imageUrl) {
+    if (!isValidHttpUrl(imageUrl)) {
+      errors.image =
+        "Enter a valid image URL starting with http:// or https://.";
+    } else if (imageLoadFailed) {
+      errors.image = "We couldn't load that image. Check the URL and retry.";
+    }
   }
 
   if (!values.password) {
@@ -103,12 +131,14 @@ function validateRegister(values: RegisterValues): RegisterErrors {
 }
 
 const INITIAL_VALUES: RegisterValues = {
-  fullName: "",
+  name: "",
+  image:"",
   email: "",
   phone: "",
   password: "",
   confirmPassword: "",
   agreeToTerms: false,
+  
 };
 
 /* ------------------------------------------------------------------ */
@@ -129,11 +159,13 @@ function FieldIcon({ icon: Icon }: { icon: typeof Mail }) {
 /* ------------------------------------------------------------------ */
 
 export default function RegisterForm() {
+  const router = useRouter();
   const [values, setValues] = useState<RegisterValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<RegisterErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitted, setIsSubmitted] = useState(false);
+  // Becomes true when the profile-image preview fails to load.
+  const [imageLoadFailed, setImageLoadFailed] = useState(false);
 
   // Update one field and clear its error as soon as the user fixes it.
   function updateField<K extends keyof RegisterValues>(
@@ -141,6 +173,8 @@ export default function RegisterForm() {
     value: RegisterValues[K],
   ) {
     setValues((prev) => ({ ...prev, [field]: value }));
+    // A new image URL deserves a fresh load attempt.
+    if (field === "image") setImageLoadFailed(false);
     setErrors((prev) => {
       if (!(field in prev)) return prev;
       const next = { ...prev };
@@ -152,18 +186,33 @@ export default function RegisterForm() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const validationErrors = validateRegister(values);
+    const validationErrors = validateRegister(values, imageLoadFailed);
     setErrors(validationErrors);
     if (Object.keys(validationErrors).length > 0) return;
 
     setSubmitError(null);
-    setIsSubmitted(false);
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      const { error } = await authClient.signUp.email({
+        name: values.name.trim(),
+        email: values.email.trim(),
+        password: values.password,
+        // Empty string -> undefined, so users without a photo stay null.
+        image: values.image?.trim() || undefined,
+        
+      });
 
-      setIsSubmitted(true);
+      if (error) {
+        setSubmitError(error.message || "Registration failed.");
+        return;
+      }
+
+      const firstName = values.name.trim().split(/\s+/)[0];
+      handleAuthSuccess(router, {
+        title: firstName ? `Welcome, ${firstName}!` : "Welcome to Car Wash!",
+        description: "Your account has been created.",
+      });
     } catch {
       setSubmitError("We couldn't create your account. Please try again.");
     } finally {
@@ -171,10 +220,38 @@ export default function RegisterForm() {
     }
   }
 
-  function handleGoogleLogin() {
+  async function handleGoogleLogin() {
     setSubmitError(null);
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+
+    // Queue the toast BEFORE leaving for Google — OAuth returns to "/"
+    // with a full reload, and <AuthSuccessNotifier /> shows it there.
+    queueAuthSuccessToast({
+      title: "Welcome to Car Wash!",
+      description: "Your Google account is ready.",
+    });
+
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: ROUTES.home,
+      });
+    } catch {
+      clearQueuedAuthSuccessToast();
+      setSubmitError("Google sign-up failed. Please try again.");
+      setIsSubmitting(false);
+    }
   }
+
+  // --- Profile image preview state (derived from the URL field) ---
+  const imageUrl = values.image?.trim() ?? "";
+  const imageUrlIsValid = imageUrl !== "" && isValidHttpUrl(imageUrl);
+  const imageFieldError =
+    errors.image ??
+    (imageLoadFailed && imageUrlIsValid
+      ? "We couldn't load that image. Check the URL and retry."
+      : undefined);
+  const initials = getInitials(values.name);
 
   return (
     <Card className="shadow-sm">
@@ -197,18 +274,7 @@ export default function RegisterForm() {
               </Alert>
             )}
 
-            {isSubmitted && (
-              <Alert>
-                <CircleCheck aria-hidden />
-                <AlertTitle>Demo only</AlertTitle>
-                <AlertDescription>
-                  This is a static demo UI. Connect your auth API inside
-                  handleSubmit() and the Google button to make this real.
-                </AlertDescription>
-              </Alert>
-            )}
-
-            <Field data-invalid={errors.fullName ? true : undefined}>
+            <Field data-invalid={errors.name ? true : undefined}>
               <FieldLabel htmlFor="full-name">Full name</FieldLabel>
               <div className="relative">
                 <FieldIcon icon={User} />
@@ -218,18 +284,70 @@ export default function RegisterForm() {
                   type="text"
                   autoComplete="name"
                   placeholder="Your full name"
-                  value={values.fullName}
+                  value={values.name}
                   onChange={(event) =>
-                    updateField("fullName", event.target.value)
+                    updateField("name", event.target.value)
                   }
                   disabled={isSubmitting}
-                  aria-invalid={errors.fullName ? true : undefined}
-                  aria-describedby={errors.fullName ? "full-name-error" : undefined}
+                  aria-invalid={errors.name ? true : undefined}
+                  aria-describedby={errors.name ? "full-name-error" : undefined}
                   className="h-11 pl-10"
                 />
               </div>
-              {errors.fullName && (
-                <FieldError id="full-name-error">{errors.fullName}</FieldError>
+              {errors.name && (
+                <FieldError id="full-name-error">{errors.name}</FieldError>
+              )}
+            </Field>
+
+            <Field data-invalid={imageFieldError ? true : undefined}>
+              <FieldLabel htmlFor="image">
+                Profile image URL <span className="text-muted-foreground">(optional)</span>
+              </FieldLabel>
+              <div className="flex items-center gap-3">
+                <Avatar size="lg" className="shrink-0">
+                  {imageUrlIsValid && !imageLoadFailed && (
+                    <AvatarImage
+                      src={imageUrl}
+                      alt="Profile photo preview"
+                      onLoadingStatusChange={(status) =>
+                        setImageLoadFailed(status === "error")
+                      }
+                    />
+                  )}
+                  <AvatarFallback>
+                    {initials ?? <User className="size-4" aria-hidden />}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="relative flex-1">
+                  <FieldIcon icon={ImageIcon} />
+                  <Input
+                    id="image"
+                    name="image"
+                    type="url"
+                    inputMode="url"
+                    autoComplete="photo"
+                    placeholder="https://example.com/profile.jpg"
+                    value={values.image}
+                    onChange={(event) =>
+                      updateField("image", event.target.value)
+                    }
+                    disabled={isSubmitting}
+                    aria-invalid={imageFieldError ? true : undefined}
+                    aria-describedby={
+                      imageFieldError
+                        ? "image-description image-error"
+                        : "image-description"
+                    }
+                    className="h-11 pl-10"
+                  />
+                </div>
+              </div>
+              <FieldDescription id="image-description">
+                Paste a direct link to a photo — a preview appears
+                automatically.
+              </FieldDescription>
+              {imageFieldError && (
+                <FieldError id="image-error">{imageFieldError}</FieldError>
               )}
             </Field>
 

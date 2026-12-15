@@ -10,7 +10,8 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
-import { CircleAlert, CircleCheck, LoaderCircle, Mail } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { CircleAlert, LoaderCircle, Mail } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,6 +33,12 @@ import {
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { ROUTES } from "@/components/ui/shared/site-navigation";
+import { authClient } from "@/lib/auth-client";
+import {
+  clearQueuedAuthSuccessToast,
+  handleAuthSuccess,
+  queueAuthSuccessToast,
+} from "./auth-success";
 import GoogleLoginButton from "./GoogleLoginButton";
 import PasswordInput from "./PasswordInput";
 
@@ -76,11 +83,11 @@ const INITIAL_VALUES: LoginValues = {
 /* ------------------------------------------------------------------ */
 
 export default function LoginForm() {
+  const router = useRouter();
   const [values, setValues] = useState<LoginValues>(INITIAL_VALUES);
   const [errors, setErrors] = useState<LoginErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [isSubmitted, setIsSubmitted] = useState(false);
 
   // Update one field and clear its error as soon as the user fixes it.
   function updateField<K extends keyof LoginValues>(
@@ -104,13 +111,26 @@ export default function LoginForm() {
     if (Object.keys(validationErrors).length > 0) return;
 
     setSubmitError(null);
-    setIsSubmitted(false);
     setIsSubmitting(true);
 
     try {
-      await new Promise((resolve) => setTimeout(resolve, 900));
+      const { error } = await authClient.signIn.email({
+        email: values.email.trim(),
+        password: values.password,
+        rememberMe: values.rememberMe,
+        // No callbackURL: we show the toast and navigate ourselves
+        // in handleAuthSuccess, so the toast survives the transition.
+      });
 
-      setIsSubmitted(true);
+      if (error) {
+        setSubmitError(error.message || "Invalid email or password.");
+        return;
+      }
+
+      handleAuthSuccess(router, {
+        title: "Welcome back!",
+        description: "You are now logged in.",
+      });
     } catch {
       setSubmitError("We couldn't sign you in right now. Please try again.");
     } finally {
@@ -118,9 +138,26 @@ export default function LoginForm() {
     }
   }
 
-  function handleGoogleLogin() {
+  async function handleGoogleLogin() {
     setSubmitError(null);
-    setIsSubmitted(true);
+    setIsSubmitting(true);
+
+    
+    queueAuthSuccessToast({
+      title: "Signed in with Google!",
+      description: "Welcome to Car Wash.",
+    });
+
+    try {
+      await authClient.signIn.social({
+        provider: "google",
+        callbackURL: ROUTES.home,
+      });
+    } catch {
+      clearQueuedAuthSuccessToast();
+      setSubmitError("Google login failed. Please try again.");
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -141,17 +178,6 @@ export default function LoginForm() {
                 <CircleAlert aria-hidden />
                 <AlertTitle>Login failed</AlertTitle>
                 <AlertDescription>{submitError}</AlertDescription>
-              </Alert>
-            )}
-
-            {isSubmitted && (
-              <Alert>
-                <CircleCheck aria-hidden />
-                <AlertTitle>Demo only</AlertTitle>
-                <AlertDescription>
-                  This is a static demo UI. Connect your auth API inside
-                  handleSubmit() and the Google button to make this real.
-                </AlertDescription>
               </Alert>
             )}
 

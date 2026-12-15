@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "@/components/ui/toast";
+import AuthSuccessNotifier from "@/components/auth/AuthSuccessNotifier";
 
 
 
@@ -25,11 +27,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
-        <header className="sticky top-0 z-50 shadow-sm">
-          
-        </header>
-        {children}
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
+        <AuthSuccessNotifier />
+        <Toaster>{children}</Toaster>
       </body>
     </html>
   );

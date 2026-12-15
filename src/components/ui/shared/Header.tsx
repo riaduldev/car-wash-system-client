@@ -2,12 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   CalendarCheck,
   CarFront,
   LayoutDashboard,
+  LoaderCircle,
   LogIn,
+  LogOut,
   MessageCircle,
   Sparkles,
   UserPlus,
@@ -15,6 +17,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getInitials } from "@/lib/initials";
+import { authClient } from "@/lib/auth-client";
+import { handleAuthSuccess } from "@/components/auth/auth-success";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -22,8 +28,10 @@ import {
   DropdownMenuGroup,
   DropdownMenuItem,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { toast } from "@/components/ui/toast";
 import {
   PHONE_NUMBER_DISPLAY,
   PHONE_NUMBER_HREF,
@@ -92,7 +100,19 @@ const headerIconButtonClass = (
 
 /* ------------------------------------------------------------------ */
 /* Account (profile) dropdown — shadcn DropdownMenu                    */
+/*                                                                     */
+/* Session-aware:                                                      */
+/* - No session  -> Log in / Create account                            */
+/* - Has session -> avatar+name trigger; menu shows the user, links    */
+/*   to profile/bookings/dashboard, and a working Sign out action.     */
+/* - Session loading -> disabled spinner (no wrong-menu flash).        */
 /* ------------------------------------------------------------------ */
+
+type SessionUser = {
+  name: string;
+  email: string;
+  image: string | null;
+};
 
 type AccountMenuItem = {
   label: string;
@@ -100,53 +120,193 @@ type AccountMenuItem = {
   icon: LucideIcon;
 };
 
-const ACCOUNT_MENU_ITEMS: AccountMenuItem[] = [
+const LOGGED_OUT_ITEMS: AccountMenuItem[] = [
   { label: "Log in", href: ROUTES.login, icon: LogIn },
   { label: "Create account", href: ROUTES.register, icon: UserPlus },
+];
+
+const LOGGED_IN_ITEMS: AccountMenuItem[] = [
   { label: "My profile", href: ROUTES.profile, icon: UserRound },
-  { label: "My bookings", href: ROUTES.dashboard, icon: CalendarCheck },
+  { label: "My bookings", href: ROUTES.bookings, icon: CalendarCheck },
   { label: "Dashboard", href: ROUTES.dashboard, icon: LayoutDashboard },
 ];
 
+/** User avatar: photo when present, initials fallback otherwise. */
+function UserAvatar({
+  user,
+  dark = false,
+}: {
+  user: SessionUser;
+  /** `dark` = rendered on the navy header (light fallback styling). */
+  dark?: boolean;
+}) {
+  return (
+    <Avatar className="size-8 shrink-0 ring-1 ring-white/25">
+      {user.image && <AvatarImage src={user.image} alt="" />}
+      <AvatarFallback
+        className={cn(
+          "text-xs font-semibold",
+          dark ? "bg-white/15 text-white" : undefined,
+        )}
+      >
+        {getInitials(user.name) ?? (
+          <UserRound className="size-4" aria-hidden />
+        )}
+      </AvatarFallback>
+    </Avatar>
+  );
+}
+
 function AccountMenu({
+  user,
+  isPending,
   active,
   onSelect,
 }: {
+  user: SessionUser | null;
+  isPending: boolean;
   active: boolean;
   onSelect: () => void;
 }) {
+  const router = useRouter();
+  const [isSigningOut, setIsSigningOut] = useState(false);
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      const { error } = await authClient.signOut();
+      if (error) throw error;
+      // Lands on "/" (queues the toast first — see auth-success.ts).
+      handleAuthSuccess(router, {
+        title: "Signed out",
+        description: "See you soon!",
+      });
+    } catch {
+      toast.add({
+        type: "error",
+        title: "Couldn't sign out",
+        description: "Please try again.",
+      });
+    } finally {
+      setIsSigningOut(false);
+    }
+  }
+
+  // Session still loading: show a neutral spinner, not a guessed menu.
+  if (isPending) {
+    return (
+      <Button
+        variant="ghost"
+        size="icon"
+        disabled
+        aria-label="Loading account"
+        className={headerIconButtonClass(active)}
+      >
+        <LoaderCircle className="size-4.5 animate-spin" aria-hidden />
+      </Button>
+    );
+  }
+
+  const displayName =
+    user?.name.trim() || user?.email.split("@")[0] || "Account";
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
         render={
           <Button
             variant="ghost"
-            size="icon"
-            aria-label="Account menu"
+            size={user ? "default" : "icon"}
+            aria-label={
+              user ? `Account menu for ${displayName}` : "Account menu"
+            }
             aria-current={active ? "page" : undefined}
             onClick={onSelect}
-            className={headerIconButtonClass(active)}
+            className={
+              user
+                ? cn(
+                    headerIconButtonClass(active),
+                    "size-auto gap-2 px-1.5 sm:px-2.5",
+                  )
+                : headerIconButtonClass(active)
+            }
           />
         }
       >
-        <UserRound className="size-5" strokeWidth={1.8} aria-hidden />
+        {user ? (
+          <>
+            <UserAvatar user={user} dark />
+            <span className="hidden max-w-28 truncate text-sm font-medium min-[480px]:block">
+              {displayName}
+            </span>
+          </>
+        ) : (
+          <UserRound className="size-5" strokeWidth={1.8} aria-hidden />
+        )}
         <ActiveUnderline active={active} />
       </DropdownMenuTrigger>
 
-      <DropdownMenuContent align="end" className="w-52">
-        <DropdownMenuGroup>
-          <DropdownMenuLabel>Account</DropdownMenuLabel>
-          {ACCOUNT_MENU_ITEMS.map(({ label, href, icon: Icon }) => (
+      <DropdownMenuContent align="end" className={user ? "w-64" : "w-52"}>
+        {user ? (
+          <>
+            {/* Base UI requires GroupLabel inside a Menu.Group */}
+            <DropdownMenuGroup>
+              <DropdownMenuLabel className="px-2 py-1.5">
+                <span className="flex items-center gap-3">
+                  <UserAvatar user={user} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-sm font-medium text-foreground">
+                      {displayName}
+                    </span>
+                    <span className="block truncate text-xs font-normal text-muted-foreground">
+                      {user.email}
+                    </span>
+                  </span>
+                </span>
+              </DropdownMenuLabel>
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
+            <DropdownMenuGroup>
+              {LOGGED_IN_ITEMS.map(({ label, href, icon: Icon }) => (
+                <DropdownMenuItem
+                  key={label}
+                  render={<Link href={href} />}
+                  className="cursor-pointer px-2.5 py-2"
+                >
+                  <Icon aria-hidden />
+                  {label}
+                </DropdownMenuItem>
+              ))}
+            </DropdownMenuGroup>
+            <DropdownMenuSeparator />
             <DropdownMenuItem
-              key={label}
-              render={<Link href={href} />}
-              className="cursor-pointer px-2.5 py-2"
+              onClick={() => void handleSignOut()}
+              disabled={isSigningOut}
+              className="cursor-pointer px-2.5 py-2 text-destructive focus:bg-destructive/10 focus:text-destructive"
             >
-              <Icon aria-hidden />
-              {label}
+              {isSigningOut ? (
+                <LoaderCircle className="animate-spin" aria-hidden />
+              ) : (
+                <LogOut aria-hidden />
+              )}
+              {isSigningOut ? "Signing out…" : "Sign out"}
             </DropdownMenuItem>
-          ))}
-        </DropdownMenuGroup>
+        </>
+        ) : (
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Account</DropdownMenuLabel>
+            {LOGGED_OUT_ITEMS.map(({ label, href, icon: Icon }) => (
+              <DropdownMenuItem
+                key={label}
+                render={<Link href={href} />}
+                className="cursor-pointer px-2.5 py-2"
+              >
+                <Icon aria-hidden />
+                {label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuGroup>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -167,6 +327,14 @@ type HeaderIconId = "whatsapp" | "profile";
 
 export default function Header() {
   const pathname = usePathname();
+  const { data: session, isPending } = authClient.useSession();
+  const sessionUser: SessionUser | null = session?.user
+    ? {
+        name: session.user.name,
+        email: session.user.email,
+        image: session.user.image ?? null,
+      }
+    : null;
   const [selection, setSelection] = useState<{
     icon: HeaderIconId;
     pathname: string | null;
@@ -222,8 +390,10 @@ export default function Header() {
             <ActiveUnderline active={whatsappActive} />
           </Button>
 
-          {/* Profile — shadcn DropdownMenu */}
+          {/* Profile — session-aware shadcn DropdownMenu */}
           <AccountMenu
+            user={sessionUser}
+            isPending={isPending}
             active={profileActive}
             onSelect={() => selectIcon("profile")}
           />

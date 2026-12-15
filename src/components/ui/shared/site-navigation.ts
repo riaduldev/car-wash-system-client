@@ -20,6 +20,9 @@ export const ROUTES = {
   register: "/register",
   profile: "/profile",
   dashboard: "/dashboard",
+  forgotPassword: "/forgot-password",
+  terms: "/terms",
+  privacy: "/privacy",
 } as const;
 
 export const PHONE_NUMBER_DISPLAY = "+880170678-5160";

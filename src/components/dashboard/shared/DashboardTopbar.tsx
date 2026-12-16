@@ -10,12 +10,7 @@ import { ROUTES } from "@/components/ui/shared/site-navigation";
 import { getDashboardSectionByPath } from "@/lib/dashboard-navigation";
 import { getUserRoleLabel, type UserRole } from "@/lib/roles";
 
-/**
- * Dashboard top bar: sidebar toggle, current section title, a Home button
- * back to the public site (visible even on mobile, where the sidebar is a
- * closed sheet) and the signed-in user's role. Rendered inside the
- * layout's Suspense boundary because it reads the pathname.
- */
+
 export default function DashboardTopbar({ role }: { role: UserRole }) {
   const pathname = usePathname();
   const section = getDashboardSectionByPath(pathname);

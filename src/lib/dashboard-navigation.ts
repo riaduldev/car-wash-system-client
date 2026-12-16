@@ -12,29 +12,7 @@ import {
 } from "lucide-react";
 import { USER_ROLES, type UserRole } from "./roles";
 
-/**
- * Single source of truth for the dashboards.
- *
- * Each role gets its own URL space:
- *
- *   user           -> /dashboard/user/*
- *   branchManager  -> /dashboard/branch-manager/*
- *   admin          -> /dashboard/admin/*
- *
- * so a page is either for customers or for staff — never "one page that
- * tries to be everything". `/dashboard` itself only redirects a signed-in
- * user to the home of their own dashboard (see getDashboardHome).
- *
- * This file holds:
- * - the section metadata (label / icon / description),
- * - the per-role sidebar menu (groups of section keys),
- * - the resolved sections for a role (real hrefs),
- * - the role → route access rules, derived from the menu.
- *
- * Add a section = add it to SECTION_META and to the roles that should see
- * it in NAV_BY_ROLE. Navigation and access stay in sync because both are
- * derived from the same config.
- */
+
 
 /** Home of each role's dashboard — the dashboard "overview". */
 export const DASHBOARD_HOME_BY_ROLE: Record<UserRole, string> = {
@@ -159,11 +137,7 @@ export function getDashboardSection(
   };
 }
 
-/**
- * Sidebar menu per role — section keys only. Only the sections listed
- * here are visible AND reachable for that role (see
- * getDashboardRouteRoles).
- */
+
 const NAV_BY_ROLE: Record<
   UserRole,
   readonly { label: string; items: readonly DashboardSectionKey[] }[]
@@ -209,10 +183,7 @@ export function getDashboardNavItems(
   return getDashboardNav(role).flatMap((group) => group.items);
 }
 
-/**
- * Roles allowed to open a section — derived from the sidebar config, so
- * a section can never be visible to a role that is denied access.
- */
+
 export function getDashboardRouteRoles(href: string): readonly UserRole[] {
   return USER_ROLES.filter((role) =>
     getDashboardNavItems(role).some((section) => section.href === href),
@@ -239,8 +210,7 @@ export function getDashboardSectionByPath(
   const exactMatch = sections.find((section) => section.href === pathname);
   if (exactMatch) return exactMatch;
 
-  // Longest matching prefix wins for nested routes, e.g.
-  // /dashboard/admin/bookings/123 -> Bookings (never the overview).
+
   const nestedMatch = sections
     .filter((section) => pathname.startsWith(`${section.href}/`))
     .sort((a, b) => b.href.length - a.href.length)[0];

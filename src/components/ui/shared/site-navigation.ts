@@ -19,7 +19,7 @@ export const ROUTES = {
   login: "/login",
   register: "/register",
   // Every role has its own dashboard (/dashboard/user, /dashboard/admin,
-  // /dashboard/branch-manager) and this entry point redirects to it.
+  // /dashboard/branchManager) and this entry point redirects to it.
   dashboard: "/dashboard",
   forgotPassword: "/forgot-password",
   terms: "/terms",

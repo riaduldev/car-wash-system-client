@@ -20,7 +20,12 @@ import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/initials";
 import { authClient } from "@/lib/auth-client";
 import { getDashboardHome } from "@/lib/dashboard-navigation";
-import { getUserRoleLabel, normalizeUserRole, type UserRole } from "@/lib/roles";
+import {
+  USER_ROLES,
+  getUserRoleLabel,
+  normalizeUserRole,
+  type UserRole,
+} from "@/lib/roles";
 import { handleAuthSuccess } from "@/components/auth/auth-success";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -349,7 +354,11 @@ export default function Header() {
     pathname: string | null;
   } | null>(null);
 
-  const profileRouteActive = isRouteActive(pathname, PROFILE_ROUTES);
+  // Account pages + every role dashboard highlight the profile icon.
+  const profileRouteActive = isRouteActive(pathname, [
+    ...PROFILE_ROUTES,
+    ...USER_ROLES.map(getDashboardHome),
+  ]);
 
   const activeIcon: HeaderIconId | null =
     selection?.pathname === pathname

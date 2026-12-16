@@ -8,7 +8,7 @@ import { requireDashboardUser } from "@/lib/dashboard-session";
  * Entry point of the dashboard.
  *
  * Every role has its own dashboard (/dashboard/user,
- * /dashboard/branch-manager, /dashboard/admin), so this route only
+ * /dashboard/branchManager, /dashboard/admin), so this route only
  * forwards the signed-in user to the home of their own dashboard.
  * Old bookmarks and the header's "Dashboard" link keep working.
  */

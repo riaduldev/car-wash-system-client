@@ -17,7 +17,7 @@ import { USER_ROLES, type UserRole } from "./roles";
 /** Home of each role's dashboard — the dashboard "overview". */
 export const DASHBOARD_HOME_BY_ROLE: Record<UserRole, string> = {
   user: "/dashboard/user",
-  branchManager: "/dashboard/branch-manager",
+  branchManager: "/dashboard/branchManager",
   admin: "/dashboard/admin",
 };
 

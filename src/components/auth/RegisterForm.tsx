@@ -44,23 +44,9 @@ import {
 } from "./auth-success";
 import { authClient } from "@/lib/auth-client";
 import { getInitials } from "@/lib/initials";
+import { RegisterErrors, RegisterValues } from "../../../types/type";
 
-/* ------------------------------------------------------------------ */
-/* Types & validation                                                  */
-/* ------------------------------------------------------------------ */
 
-type RegisterValues = {
-  name: string;
-  image?:string;
-  email: string;
-  phone: string;
-  password: string;
-  confirmPassword: string;
-  agreeToTerms: boolean;
-  
-};
-
-type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

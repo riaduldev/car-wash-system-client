@@ -18,8 +18,8 @@ export const ROUTES = {
   booking: "/booking",
   login: "/login",
   register: "/register",
-  profile: "/profile",
-  bookings: "/bookings",
+  // Every role has its own dashboard (/dashboard/user, /dashboard/admin,
+  // /dashboard/branch-manager) and this entry point redirects to it.
   dashboard: "/dashboard",
   forgotPassword: "/forgot-password",
   terms: "/terms",
@@ -37,9 +37,9 @@ export const PROFILE_ROUTES: readonly string[] = [
   ROUTES.login,
   ROUTES.register,
   "/sign-up",
-  ROUTES.profile,
-  "/account",
+  // Matches every role dashboard because it is a path prefix.
   ROUTES.dashboard,
+  "/account",
 ];
 
 export type NavItem = {

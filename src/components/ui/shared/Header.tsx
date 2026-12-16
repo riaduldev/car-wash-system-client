@@ -19,6 +19,8 @@ import {
 import { cn } from "@/lib/utils";
 import { getInitials } from "@/lib/initials";
 import { authClient } from "@/lib/auth-client";
+import { getDashboardHome } from "@/lib/dashboard-navigation";
+import { getUserRoleLabel, normalizeUserRole, type UserRole } from "@/lib/roles";
 import { handleAuthSuccess } from "@/components/auth/auth-success";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
@@ -32,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { toast } from "@/components/ui/toast";
+import { Badge } from "@/components/ui/badge";
 import {
   PHONE_NUMBER_DISPLAY,
   PHONE_NUMBER_HREF,
@@ -69,11 +72,6 @@ function Logo() {
   );
 }
 
-/* ------------------------------------------------------------------ */
-/* Animated underline for the header icon buttons                      */
-/* Always visible on the ACTIVE icon; animates in on hover/focus       */
-/* for the others. Parent button needs the `group` class.              */
-/* ------------------------------------------------------------------ */
 
 function ActiveUnderline({ active }: { active: boolean }) {
   return (
@@ -98,20 +96,11 @@ const headerIconButtonClass = (
     active && "text-brand",
   );
 
-/* ------------------------------------------------------------------ */
-/* Account (profile) dropdown — shadcn DropdownMenu                    */
-/*                                                                     */
-/* Session-aware:                                                      */
-/* - No session  -> Log in / Create account                            */
-/* - Has session -> avatar+name trigger; menu shows the user, links    */
-/*   to profile/bookings/dashboard, and a working Sign out action.     */
-/* - Session loading -> disabled spinner (no wrong-menu flash).        */
-/* ------------------------------------------------------------------ */
-
 type SessionUser = {
   name: string;
   email: string;
   image: string | null;
+  role: UserRole;
 };
 
 type AccountMenuItem = {
@@ -125,11 +114,27 @@ const LOGGED_OUT_ITEMS: AccountMenuItem[] = [
   { label: "Create account", href: ROUTES.register, icon: UserPlus },
 ];
 
-const LOGGED_IN_ITEMS: AccountMenuItem[] = [
-  { label: "My profile", href: ROUTES.profile, icon: UserRound },
-  { label: "My bookings", href: ROUTES.bookings, icon: CalendarCheck },
-  { label: "Dashboard", href: ROUTES.dashboard, icon: LayoutDashboard },
-];
+/**
+ * Account links for a signed-in user. Every link lands inside the
+ * dashboard that belongs to the user's role.
+ */
+function getLoggedInItems(role: UserRole): AccountMenuItem[] {
+  const home = getDashboardHome(role);
+
+  return [
+    {
+      label: role === "user" ? "My profile" : "Profile",
+      href: `${home}/profile`,
+      icon: UserRound,
+    },
+    {
+      label: role === "user" ? "My bookings" : "Bookings",
+      href: `${home}/bookings`,
+      icon: CalendarCheck,
+    },
+    { label: "Dashboard", href: home, icon: LayoutDashboard },
+  ];
+}
 
 /** User avatar: photo when present, initials fallback otherwise. */
 function UserAvatar({
@@ -261,13 +266,16 @@ function AccountMenu({
                     <span className="block truncate text-xs font-normal text-muted-foreground">
                       {user.email}
                     </span>
+                    <Badge variant="secondary" className="mt-1">
+                      {getUserRoleLabel(user.role)}
+                    </Badge>
                   </span>
                 </span>
               </DropdownMenuLabel>
             </DropdownMenuGroup>
             <DropdownMenuSeparator />
             <DropdownMenuGroup>
-              {LOGGED_IN_ITEMS.map(({ label, href, icon: Icon }) => (
+              {getLoggedInItems(user.role).map(({ label, href, icon: Icon }) => (
                 <DropdownMenuItem
                   key={label}
                   render={<Link href={href} />}
@@ -333,6 +341,7 @@ export default function Header() {
         name: session.user.name,
         email: session.user.email,
         image: session.user.image ?? null,
+        role: normalizeUserRole(session.user.role),
       }
     : null;
   const [selection, setSelection] = useState<{

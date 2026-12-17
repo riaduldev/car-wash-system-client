@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "@/components/ui/toast";
@@ -28,7 +29,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
-        <AuthSuccessNotifier />
+        {/* Reads the pathname -> needs a Suspense boundary with cacheComponents. */}
+        <Suspense fallback={null}>
+          <AuthSuccessNotifier />
+        </Suspense>
         <Toaster>{children}</Toaster>
       </body>
     </html>

@@ -13,6 +13,11 @@ export type Service = {
   slots?: string[];
   /** Better Auth user id of the manager who created it. */
   createdBy: string;
+  /**
+   * Email of the creator, saved when the service is created.
+   * Temporary until the backend returns it (see the services page).
+   */
+  createdByEmail?: string;
   createdAt?: string;
   updatedAt?: string;
 };
@@ -26,4 +31,13 @@ export type CreateServiceResult = {
 /** GET /services - all services (public endpoint). */
 export function getServices(): Promise<Service[]> {
   return apiFetch<Service[]>("/services");
+}
+
+/**
+ * Find one service by id.
+ * The API has no single-service endpoint yet, so look it up in the list.
+ */
+export async function getServiceById(id: string): Promise<Service | null> {
+  const services = await getServices();
+  return services.find((service) => service._id === id) ?? null;
 }

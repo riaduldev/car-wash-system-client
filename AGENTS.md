@@ -127,7 +127,7 @@ as the stored value and normalise the alias at the backend boundary
 Same MongoDB database (`car-wash-system`) for both apps.
 
 Better Auth (managed by the adapter, do not hand-write):
-- `user` (includes `role`; a `branch` field is planned)
+- `user` (includes `role`, and `branch` for branch managers)
 - `session`
 - `account`
 - `verification`

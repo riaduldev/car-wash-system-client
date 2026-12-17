@@ -236,6 +236,8 @@ Server:
   table of the manager's own services, "Add service" shadcn dialog with
   validation, create via a server action (`src/lib/api` for GET,
   `src/lib/actions` for mutations)
+- Public services pages: `/services` (responsive cards) and
+  `/services/[id]` (details + Book now button)
 
 ### Pending
 - Backend JWT verification middleware (`verifyToken`, `requireRole`)
@@ -245,8 +247,9 @@ Server:
 - Stripe Checkout + webhook
 - Admin user management API/UI
 - Real dashboard pages (currently placeholders)
-- Public pages `/services`, `/booking`, `/about`, `/compare` (linked in
-  the navbar but not created yet -> 404)
+- Public pages `/booking`, `/about`, `/compare` (linked in the navbar
+  but not created yet -> 404). `/services` and `/services/[id]` exist;
+  Book now links to `/booking?service=<id>`.
 - Persist the registration phone number (`phone` additional field)
 
 ## Roadmap (recommended order)
@@ -304,7 +307,8 @@ Server:
 - Backend `GET /services` is public (intended for browsing) and
   `POST /services` has no auth yet. It inserts whatever body it gets and
   `GET /services` returns every service, so the branch manager page
-  filters by `createdBy` until the backend enforces ownership.
+  currently shows every service (with a `createdByEmail` snapshot) until
+  the backend enforces branch scoping with middleware.
 - No JWT library installed in the backend yet (next task).
 - `npm run lint` reports 2 pre-existing shadcn errors:
   `src/components/ui/carousel.tsx`, `src/hooks/use-mobile.ts`.
@@ -312,8 +316,7 @@ Server:
 
 ## Next recommended task
 
-JWT auth between client and server: add `jose` to the backend, enable
-the Better Auth JWT plugin on the client (`definePayload` including the
-role), write `verifyToken` + `requireRole` middleware that verifies
-against the JWKS from `BETTER_AUTH_URL`, and prove one protected route
-end-to-end with each role.
+Booking flow: create the `/booking` page (service preselected from
+`?service=<id>`) and the bookings API (`POST /bookings`, scoped
+`GET /bookings`). After that, add the JWT middleware (`verifyToken`,
+`requireRole`) and Better Auth JWT plugin so the API enforces roles.

@@ -3,6 +3,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { auth } from "./auth";
 import { getDashboardHome } from "./dashboard-navigation";
+import { isBranch, type Branch } from "./branches";
 import { normalizeUserRole, type UserRole } from "./roles";
 import { ROUTES } from "@/components/ui/shared/site-navigation";
 
@@ -19,6 +20,8 @@ export type DashboardUser = {
   email: string;
   image: string | null;
   role: UserRole;
+  /** Branch of a branch manager; null for every other role. */
+  branch: Branch | null;
 };
 
 /**
@@ -31,13 +34,20 @@ export const getDashboardUser = cache(
     const user = session?.user;
     if (!user) return null;
 
+    // Stored roles could predate the role field — always normalise.
+    const role = normalizeUserRole(user.role);
+
     return {
       id: user.id,
       name: user.name,
       email: user.email,
       image: user.image ?? null,
-      // Stored roles could predate the role field — always normalise.
-      role: normalizeUserRole(user.role),
+      role,
+      // A branch only means something for a branch manager.
+      branch:
+        role === "branchManager" && isBranch(user.branch)
+          ? user.branch
+          : null,
     };
   },
 );

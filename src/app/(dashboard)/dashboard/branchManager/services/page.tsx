@@ -31,5 +31,11 @@ async function ServicesContent() {
     error = cause instanceof Error ? cause.message : "Could not load services.";
   }
 
-  return <BranchManagerServicesView services={services} error={error} />;
+  return (
+    <BranchManagerServicesView
+      services={services}
+      error={error}
+      branch={user.branch}
+    />
+  );
 }

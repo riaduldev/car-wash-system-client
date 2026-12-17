@@ -31,6 +31,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Service } from "@/lib/api/services";
+import type { Branch } from "@/lib/branches";
 import { getDashboardSection } from "@/lib/dashboard-navigation";
 import AddServiceDialog from "./AddServiceDialog";
 
@@ -44,6 +45,8 @@ type BranchManagerServicesViewProps = {
   services: Service[];
   /** Message shown when the API could not be reached. */
   error: string | null;
+  /** The manager's own branch (from the account), used for new services. */
+  branch: Branch | null;
 };
 
 /**
@@ -53,6 +56,7 @@ type BranchManagerServicesViewProps = {
 export default function BranchManagerServicesView({
   services,
   error,
+  branch,
 }: BranchManagerServicesViewProps) {
   const section = getDashboardSection("branchManager", "services");
 
@@ -67,7 +71,7 @@ export default function BranchManagerServicesView({
             {section.description}
           </p>
         </div>
-        <AddServiceDialog />
+        <AddServiceDialog branch={branch} />
       </header>
 
       {error && (

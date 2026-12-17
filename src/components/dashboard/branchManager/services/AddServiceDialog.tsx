@@ -2,7 +2,8 @@
 
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { LoaderCircle, Plus } from "lucide-react";
+import { Building, LoaderCircle, Plus } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,18 +23,13 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "@/components/ui/toast";
 import { createService } from "@/lib/actions/services";
-import { BRANCHES, type Branch } from "@/lib/branches";
+import type { Branch } from "@/lib/branches";
 
 type ServiceFormValues = {
   name: string;
-  branch: Branch | "";
   image: string;
   description: string;
   price: string;
@@ -48,7 +44,6 @@ type ServiceFormErrors = Partial<Record<keyof ServiceFormValues, string>>;
 
 const INITIAL_VALUES: ServiceFormValues = {
   name: "",
-  branch: "",
   image: "",
   description: "",
   price: "",
@@ -77,7 +72,6 @@ function validate(values: ServiceFormValues): ServiceFormErrors {
   const errors: ServiceFormErrors = {};
 
   if (!values.name.trim()) errors.name = "Service name is required.";
-  if (!values.branch) errors.branch = "Please choose a branch.";
   if (!values.description.trim())
     errors.description = "Description is required.";
   if (!values.price || Number(values.price) <= 0)
@@ -97,10 +91,14 @@ function validate(values: ServiceFormValues): ServiceFormErrors {
 /**
  * "Add service" button + shadcn dialog form.
  *
+ * The branch is not part of the form: it always comes from the signed-in
+ * manager's account (`branch` prop) and the server action re-reads it
+ * from the session, so it cannot be changed from the browser.
+ *
  * On submit it calls the `createService` server action, shows a toast
  * and refreshes the server-rendered table.
  */
-export default function AddServiceDialog() {
+export default function AddServiceDialog({ branch }: { branch: Branch | null }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [values, setValues] = useState<ServiceFormValues>(INITIAL_VALUES);
@@ -135,7 +133,6 @@ export default function AddServiceDialog() {
     try {
       await createService({
         name: values.name.trim(),
-        branch: values.branch as Branch,
         image: values.image.trim() || undefined,
         description: values.description.trim(),
         price: Number(values.price),
@@ -200,35 +197,23 @@ export default function AddServiceDialog() {
               )}
             </Field>
 
-            <Field data-invalid={errors.branch ? true : undefined}>
-              <FieldLabel htmlFor="service-branch">Branch</FieldLabel>
-              <NativeSelect
-                id="service-branch"
-                name="branch"
-                className="w-full"
-                value={values.branch}
-                onChange={(event) =>
-                  updateField("branch", event.target.value as Branch | "")
-                }
-                disabled={isSubmitting}
-                aria-invalid={errors.branch ? true : undefined}
-                aria-describedby={
-                  errors.branch ? "service-branch-error" : undefined
-                }
-              >
-                <NativeSelectOption value="">Select a branch</NativeSelectOption>
-                {BRANCHES.map((branch) => (
-                  <NativeSelectOption key={branch} value={branch}>
-                    {branch}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-              {errors.branch && (
-                <FieldError id="service-branch-error">
-                  {errors.branch}
-                </FieldError>
-              )}
-            </Field>
+            {/* Read-only: the branch comes from the manager's account. */}
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-muted/40 px-3 py-2">
+              <span className="flex items-center gap-2 text-sm font-medium">
+                <Building
+                  className="size-4 text-muted-foreground"
+                  aria-hidden
+                />
+                Branch
+              </span>
+              <Badge variant="secondary">{branch ?? "Not assigned"}</Badge>
+            </div>
+            {!branch && (
+              <FieldDescription className="text-destructive">
+                Your account has no branch assigned. Ask an admin to set your
+                branch before adding services.
+              </FieldDescription>
+            )}
 
             <Field data-invalid={errors.image ? true : undefined}>
               <FieldLabel htmlFor="service-image">
@@ -393,7 +378,7 @@ export default function AddServiceDialog() {
             >
               Cancel
             </DialogClose>
-            <Button type="submit" disabled={isSubmitting}>
+            <Button type="submit" disabled={isSubmitting || !branch}>
               {isSubmitting ? (
                 <>
                   <LoaderCircle className="animate-spin" aria-hidden />

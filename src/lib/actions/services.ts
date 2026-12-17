@@ -13,13 +13,12 @@ import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api/client";
 import type { CreateServiceResult } from "@/lib/api/services";
 import { auth } from "@/lib/auth";
-import type { Branch } from "@/lib/branches";
+import { isBranch } from "@/lib/branches";
 import { getDashboardSection } from "@/lib/dashboard-navigation";
 import { normalizeUserRole } from "@/lib/roles";
 
 export type CreateServiceInput = {
   name: string;
-  branch: Branch;
   image?: string;
   description: string;
   /** Price in the same currency the UI shows (USD). */
@@ -43,16 +42,35 @@ export async function createService(
     throw new Error("Only branch managers can add services.");
   }
 
+  // The branch always comes from the account, never from the form.
+  const branch = session.user.branch;
+  if (!isBranch(branch)) {
+    throw new Error(
+      "Your account has no branch assigned. Please contact an admin.",
+    );
+  }
+
   const now = new Date().toISOString();
+
+  // Build the document explicitly so the browser cannot override the
+  // branch or the owner by sending extra fields.
+  const service = {
+    name: input.name,
+    image: input.image,
+    description: input.description,
+    price: input.price,
+    duration: input.duration,
+    features: input.features,
+    slots: input.slots,
+    branch,
+    createdBy: session.user.id,
+    createdAt: now,
+    updatedAt: now,
+  };
 
   const result = await apiFetch<CreateServiceResult>("/services", {
     method: "POST",
-    body: JSON.stringify({
-      ...input,
-      createdBy: session.user.id,
-      createdAt: now,
-      updatedAt: now,
-    }),
+    body: JSON.stringify(service),
   });
 
   // The services page is a server component - refresh its data.

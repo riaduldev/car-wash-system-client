@@ -179,7 +179,7 @@ Client (`.env`):
 - `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`
 - `MONGO_DB_URI`
 - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
-- Planned: `NEXT_PUBLIC_API_URL`
+- `NEXT_PUBLIC_API_URL` (Express origin, defaults to `http://localhost:5000`)
 
 Server (`.env`):
 - `MONGO_DB_URI`, `PORT`, `CLIENT_ORIGIN` (CORS)
@@ -232,6 +232,10 @@ Server:
   connection (`connectDB`/`getDB`), CORS restricted to `CLIENT_ORIGIN`,
   JSON parsing, central 404 + error handler, shared response helpers,
   `services` module with `GET /services`
+- Branch manager services page: server-side GET + role guard, shadcn
+  table of the manager's own services, "Add service" shadcn dialog with
+  validation, create via a server action (`src/lib/api` for GET,
+  `src/lib/actions` for mutations)
 
 ### Pending
 - Backend JWT verification middleware (`verifyToken`, `requireRole`)
@@ -284,6 +288,10 @@ Server:
   later `/bookings`, `/users`), with no `/api` prefix.
 - Backend module folders are created only when their feature starts;
   each module keeps its routes in one small file until it grows.
+- Frontend data access: GET calls in `src/lib/api/*` (used by server
+  components), mutations in `src/lib/actions/*` as server actions.
+  Ownership fields (`createdBy`) are set from the session, never from
+  the form.
 
 ## Known issues
 
@@ -293,8 +301,10 @@ Server:
   from the last route move.
 - Register form collects `phone` but it is not persisted (no `phone`
   field in `src/lib/auth.ts` yet).
-- Backend `GET /services` is public (intended for browsing). Protect
-  write routes once they are added.
+- Backend `GET /services` is public (intended for browsing) and
+  `POST /services` has no auth yet. It inserts whatever body it gets and
+  `GET /services` returns every service, so the branch manager page
+  filters by `createdBy` until the backend enforces ownership.
 - No JWT library installed in the backend yet (next task).
 - `npm run lint` reports 2 pre-existing shadcn errors:
   `src/components/ui/carousel.tsx`, `src/hooks/use-mobile.ts`.

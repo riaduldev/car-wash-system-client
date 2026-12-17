@@ -1,0 +1,60 @@
+/**
+ * Tiny fetch wrapper for the Express API.
+ *
+ * Every backend response uses the same shape ({ success, message, data }),
+ * so one helper can unwrap it and turn failures into a readable error.
+ */
+
+export const API_URL =
+  process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5000";
+
+type ApiEnvelope<T> = {
+  success: boolean;
+  message: string;
+  data: T;
+};
+
+/** Thrown when the API answers with an error (or cannot be reached). */
+export class ApiError extends Error {
+  readonly status: number;
+
+  constructor(message: string, status: number) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+  }
+}
+
+/**
+ * Call the API and return the unwrapped `data`.
+ * Used by both server components (GET) and server actions (POST).
+ */
+export async function apiFetch<T>(
+  path: string,
+  init?: RequestInit,
+): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
+  }
+
+  const response = await fetch(`${API_URL}${path}`, {
+    ...init,
+    headers,
+    // Dashboard data is always fresh - never serve a cached copy.
+    cache: "no-store",
+  });
+
+  const body = (await response
+    .json()
+    .catch(() => null)) as ApiEnvelope<T> | null;
+
+  if (!response.ok || !body?.success) {
+    throw new ApiError(
+      body?.message ?? `Request failed with status ${response.status}`,
+      response.status,
+    );
+  }
+
+  return body.data;
+}

@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
+import { BRANCHES } from "./branches";
 
 const client = new MongoClient(process.env.MONGO_DB_URI as string);
 const db = client.db("car-wash-system");
@@ -18,6 +19,19 @@ export const auth = betterAuth({
         type: ["user", "branchManager", "admin"],
         input: false,
         defaultValue: "user",
+      },
+      branch: {
+        /**
+         * One of the hardcoded branches (src/lib/branches.ts).
+         *
+         * Only branch managers have a branch, and it is assigned on the
+         * server together with the role - `input: false` stops a client
+         * from picking its own branch.
+         */
+        type: [...BRANCHES],
+        input: false,
+        required: false,
+        defaultValue: null,
       },
     },
   },

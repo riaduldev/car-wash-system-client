@@ -24,9 +24,9 @@ async function ServicesContent() {
   let error: string | null = null;
 
   try {
-    const allServices = await getServices();
-    // The API has no owner filter yet, so keep only this manager's services.
-    services = allServices.filter((service) => service.createdBy === user.id);
+    // TODO(backend): filter by the manager's branch once the API
+    // enforces it with middleware. For now every service is shown.
+    services = await getServices();
   } catch (cause) {
     error = cause instanceof Error ? cause.message : "Could not load services.";
   }

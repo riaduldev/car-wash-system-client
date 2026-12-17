@@ -84,11 +84,11 @@ export default function BranchManagerServicesView({
 
       <Card>
         <CardHeader>
-          <CardTitle>Your services</CardTitle>
+          <CardTitle>All services</CardTitle>
           <CardDescription>
             {services.length === 0
-              ? "Services you create will be listed here."
-              : `${services.length} service${services.length === 1 ? "" : "s"} created by you.`}
+              ? "Services created by branch managers will be listed here."
+              : `${services.length} service${services.length === 1 ? "" : "s"} in total. Branch filtering comes with the backend middleware.`}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -112,6 +112,7 @@ export default function BranchManagerServicesView({
                   <TableHead>Service</TableHead>
                   <TableHead>Branch</TableHead>
                   <TableHead>Price</TableHead>
+                  <TableHead>Created by</TableHead>
                   <TableHead className="hidden sm:table-cell">
                     Duration
                   </TableHead>
@@ -133,6 +134,11 @@ export default function BranchManagerServicesView({
                       <Badge variant="secondary">{service.branch}</Badge>
                     </TableCell>
                     <TableCell>{priceFormatter.format(service.price)}</TableCell>
+                    <TableCell className="max-w-44 text-muted-foreground">
+                      <span className="block truncate">
+                        {service.createdByEmail ?? service.createdBy}
+                      </span>
+                    </TableCell>
                     <TableCell className="hidden sm:table-cell">
                       {service.duration} min
                     </TableCell>

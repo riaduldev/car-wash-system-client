@@ -64,6 +64,9 @@ export async function createService(
     slots: input.slots,
     branch,
     createdBy: session.user.id,
+    // Snapshot for the table. The backend will return the creator
+    // properly once branch scoping is added.
+    createdByEmail: session.user.email,
     createdAt: now,
     updatedAt: now,
   };

@@ -236,8 +236,9 @@ Server:
   table of the manager's own services, "Add service" shadcn dialog with
   validation, create via a server action (`src/lib/api` for GET,
   `src/lib/actions` for mutations)
-- Public services pages: `/services` (responsive cards) and
-  `/services/[id]` (details + Book now button)
+- Public services pages: `/services` (responsive cards, branch
+  filtering via `?branch=`) and `/services/[id]` (details + Book now
+  button)
 
 ### Pending
 - Backend JWT verification middleware (`verifyToken`, `requireRole`)

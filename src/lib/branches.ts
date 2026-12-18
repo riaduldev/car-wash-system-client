@@ -13,3 +13,12 @@ export function isBranch(value: unknown): value is Branch {
     (BRANCHES as readonly string[]).includes(value)
   );
 }
+
+/**
+ * Turn a loose value (e.g. a search param, which can be repeated and
+ * becomes string[]) into a known branch, or null.
+ */
+export function normalizeBranch(value: unknown): Branch | null {
+  const candidate = Array.isArray(value) ? value[0] : value;
+  return isBranch(candidate) ? candidate : null;
+}

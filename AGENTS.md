@@ -256,8 +256,10 @@ Server:
   client gets its token through the `lib/api/auth-token.ts` helper
 - Bookings: `GET /bookings` (user = own, branchManager = own branch,
   admin = all) and `GET /bookings/session/:sessionId`; shared dashboard
-  bookings table for all three roles; `/booking/success` shows the real
-  payment/booking status from `?session_id=`
+  bookings table for all three roles
+- Payment return flow: `POST /payments/verify-session` (success page)
+  syncs the booking with Stripe, `POST /payments/cancel-session` (cancel
+  page) marks it cancelled - so a paid booking never stays pending
 
 ### Pending
 - Service CRUD API with branch-manager scoping (update/delete)

@@ -1,8 +1,5 @@
-import DashboardSectionPage from "@/components/dashboard/shared/DashboardSectionPage";
-import { getDashboardSection } from "@/lib/dashboard-navigation";
+import DashboardBookings from "@/components/dashboard/shared/DashboardBookings";
 
 export default function UserBookingsPage() {
-  return (
-    <DashboardSectionPage section={getDashboardSection("user", "bookings")} />
-  );
+  return <DashboardBookings role="user" />;
 }

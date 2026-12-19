@@ -11,6 +11,7 @@
 import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { apiFetch } from "@/lib/api/client";
+import { getAuthToken } from "@/lib/api/auth-token";
 import type { CreateServiceResult } from "@/lib/api/services";
 import { auth } from "@/lib/auth";
 import { isBranch } from "@/lib/branches";
@@ -71,10 +72,19 @@ export async function createService(
     updatedAt: now,
   };
 
-  const result = await apiFetch<CreateServiceResult>("/services", {
-    method: "POST",
-    body: JSON.stringify(service),
-  });
+  const token = await getAuthToken();
+  if (!token) {
+    throw new Error("Your session expired. Please log in again.");
+  }
+
+  const result = await apiFetch<CreateServiceResult>(
+    "/services",
+    {
+      method: "POST",
+      body: JSON.stringify(service),
+    },
+    token,
+  );
 
   // The services page is a server component - refresh its data.
   revalidatePath(getDashboardSection("branchManager", "services").href);

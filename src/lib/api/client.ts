@@ -28,14 +28,19 @@ export class ApiError extends Error {
 /**
  * Call the API and return the unwrapped `data`.
  * Used by both server components (GET) and server actions (POST).
+ * Pass `token` for routes that require a logged-in user.
  */
 export async function apiFetch<T>(
   path: string,
   init?: RequestInit,
+  token?: string,
 ): Promise<T> {
   const headers = new Headers(init?.headers);
   if (!headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
+  }
+  if (token) {
+    headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(`${API_URL}${path}`, {

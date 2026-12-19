@@ -183,8 +183,8 @@ Client (`.env`):
 
 Server (`.env`):
 - `MONGO_DB_URI`, `PORT`, `CLIENT_ORIGIN` (CORS)
-- Planned: `BETTER_AUTH_URL` (JWKS + issuer),
-  `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`
+- `BETTER_AUTH_URL` (JWKS + issuer)
+- `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` (from `stripe listen`)
 
 `.env.example` in each repo lists the variable names with placeholder
 values; real secrets stay only in `.env`.
@@ -239,18 +239,33 @@ Server:
 - Public services pages: `/services` (responsive cards, branch
   filtering via `?branch=`) and `/services/[id]` (details + Book now
   button)
+- Booking page `/booking/[id]`: service summary, user info (or a login
+  prompt when signed out), price and a Pay Now button. Book now links
+  here.
+- Express payments module: `POST /payments/create-checkout-session`
+  creates a pending booking + a Stripe Checkout session and returns the
+  checkout URL (Stripe session id stored on the booking)
+- `POST /payments/webhook`: verifies the Stripe signature with the raw
+  body and marks the booking paid/confirmed (or cancelled when expired)
+- Client Stripe flow: Pay Now starts a checkout session and redirects to
+  Stripe; `/booking/success` and `/booking/cancel` pages
+- JWT auth between client and Express: Better Auth JWT plugin (JWKS),
+  `verifyToken` (signature + user loaded from MongoDB) and `requireRole`
+  middleware; `POST /services` and `/payments` are protected and the
+  client gets its token through the `lib/api/auth-token.ts` helper
+- Bookings: `GET /bookings` (user = own, branchManager = own branch,
+  admin = all) and `GET /bookings/session/:sessionId`; shared dashboard
+  bookings table for all three roles; `/booking/success` shows the real
+  payment/booking status from `?session_id=`
 
 ### Pending
-- Backend JWT verification middleware (`verifyToken`, `requireRole`)
-- Better Auth JWT plugin wiring on the client + `Authorization` header
-- Service CRUD API with branch-manager scoping
-- Booking API with role scoping
-- Stripe Checkout + webhook
-- Admin user management API/UI
+- Service CRUD API with branch-manager scoping (update/delete)
+- Admin user management API/UI (role + branch assignment)
 - Real dashboard pages (currently placeholders)
-- Public pages `/booking`, `/about`, `/compare` (linked in the navbar
-  but not created yet -> 404). `/services` and `/services/[id]` exist;
-  Book now links to `/booking?service=<id>`.
+- Public pages `/about`, `/compare` (linked in the navbar but not
+  created yet -> 404). `/services`, `/services/[id]` and
+  `/booking/[id]` exist. The navbar's Book Now still points to
+  `/booking` (no page) - it should point to `/services`.
 - Persist the registration phone number (`phone` additional field)
 
 ## Roadmap (recommended order)
@@ -310,14 +325,15 @@ Server:
   `GET /services` returns every service, so the branch manager page
   currently shows every service (with a `createdByEmail` snapshot) until
   the backend enforces branch scoping with middleware.
-- No JWT library installed in the backend yet (next task).
+- The server `.env` has no `STRIPE_WEBHOOK_SECRET` yet, so the webhook
+  returns a clear 500 until it is added from `stripe listen`.
 - `npm run lint` reports 2 pre-existing shadcn errors:
   `src/components/ui/carousel.tsx`, `src/hooks/use-mobile.ts`.
 - The client repo still has no `.env.example`.
 
 ## Next recommended task
 
-Booking flow: create the `/booking` page (service preselected from
-`?service=<id>`) and the bookings API (`POST /bookings`, scoped
-`GET /bookings`). After that, add the JWT middleware (`verifyToken`,
-`requireRole`) and Better Auth JWT plugin so the API enforces roles.
+Admin user management: `GET /users` and `PATCH /users/:id/role` on the
+Express API (admin only, sets role + branch together) plus the admin
+dashboard users page. This replaces manual MongoDB edits for assigning
+the branch manager role.

@@ -118,9 +118,7 @@ async function ServiceDetails({ params }: { params: Promise<{ id: string }> }) {
           size="lg"
           className="w-full sm:w-auto"
           nativeButton={false}
-          render={
-            <Link href={`${ROUTES.booking}?service=${service._id}`} />
-          }
+          render={<Link href={`${ROUTES.booking}/${service._id}`} />}
         >
           Book now
         </Button>
@@ -128,7 +126,6 @@ async function ServiceDetails({ params }: { params: Promise<{ id: string }> }) {
     </article>
   );
 }
-
 function ServiceDetailsSkeleton() {
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-2">

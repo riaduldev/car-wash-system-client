@@ -9,3 +9,10 @@ export type RegisterValues = {
 };
 
 export type RegisterErrors = Partial<Record<keyof RegisterValues, string>>;
+
+
+export type TCommonApiResponse<T> = {
+  success: boolean;
+  message: string;
+  data?: T;
+};

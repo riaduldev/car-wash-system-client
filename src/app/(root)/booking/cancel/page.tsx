@@ -1,0 +1,35 @@
+import Link from "next/link";
+import { CircleX } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ROUTES } from "@/components/ui/shared/site-navigation";
+
+/** Shown when the user leaves Stripe checkout without paying. */
+export default function BookingCancelPage() {
+  return (
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col items-center justify-center px-4 py-16 text-center sm:py-24">
+      <div className="flex size-16 items-center justify-center rounded-full bg-muted text-muted-foreground">
+        <CircleX className="size-8" aria-hidden />
+      </div>
+
+      <h1 className="mt-6 text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+        Payment cancelled
+      </h1>
+      <p className="mt-3 text-muted-foreground">
+        No money was taken. You can try again whenever you are ready.
+      </p>
+
+      <div className="mt-8 flex w-full flex-col gap-3 sm:flex-row sm:justify-center">
+        <Button nativeButton={false} render={<Link href={ROUTES.services} />}>
+          Back to services
+        </Button>
+        <Button
+          variant="outline"
+          nativeButton={false}
+          render={<Link href={ROUTES.home} />}
+        >
+          Go to home
+        </Button>
+      </div>
+    </main>
+  );
+}

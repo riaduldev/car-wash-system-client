@@ -244,7 +244,8 @@ Server:
   here.
 - Express payments module: `POST /payments/create-checkout-session`
   creates a pending booking + a Stripe Checkout session and returns the
-  checkout URL (Stripe session id stored on the booking)
+  checkout URL (Stripe session id stored on the booking; the signed-in
+  user's email is prefilled on the Stripe page)
 - `POST /payments/webhook`: verifies the Stripe signature with the raw
   body and marks the booking paid/confirmed (or cancelled when expired)
 - Client Stripe flow: Pay Now starts a checkout session and redirects to

@@ -29,24 +29,3 @@ export async function getBookings(): Promise<Booking[]> {
 
   return apiFetch<Booking[]>("/bookings", undefined, token);
 }
-
-/**
- * GET /bookings/session/:sessionId - used by /booking/success.
- * Returns null when the booking is not found (or not visible to the user).
- */
-export async function getBookingBySession(
-  sessionId: string,
-): Promise<Booking | null> {
-  const token = await getAuthToken();
-  if (!token) return null;
-
-  try {
-    return await apiFetch<Booking>(
-      `/bookings/session/${encodeURIComponent(sessionId)}`,
-      undefined,
-      token,
-    );
-  } catch {
-    return null;
-  }
-}

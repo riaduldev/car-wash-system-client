@@ -5,7 +5,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/components/ui/shared/site-navigation";
-import { getBookingBySession, type Booking } from "@/lib/api/bookings";
+import type { Booking } from "@/lib/api/bookings";
+import { verifyBookingPayment } from "@/lib/api/payments";
 
 export default function BookingSuccessPage({
   searchParams,
@@ -26,11 +27,11 @@ async function SuccessContent({
 }) {
   const { session_id } = await searchParams;
 
-  // The Stripe session id comes back in the URL - use it to show the
-  // real booking status (the webhook may need a moment to confirm it).
+  // Ask the API to check the Stripe session and sync the booking, so the
+  // status is right even if the webhook has not arrived yet.
   const booking =
     typeof session_id === "string"
-      ? await getBookingBySession(session_id)
+      ? await verifyBookingPayment(session_id)
       : null;
 
   return (

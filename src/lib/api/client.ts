@@ -43,12 +43,21 @@ export async function apiFetch<T>(
     headers.set("Authorization", `Bearer ${token}`);
   }
 
-  const response = await fetch(`${API_URL}${path}`, {
-    ...init,
-    headers,
-    // Dashboard data is always fresh - never serve a cached copy.
-    cache: "no-store",
-  });
+  let response: Response;
+  try {
+    response = await fetch(`${API_URL}${path}`, {
+      ...init,
+      headers,
+      // Dashboard data is always fresh - never serve a cached copy.
+      cache: "no-store",
+    });
+  } catch (error) {
+    const details = error instanceof Error ? error.message : String(error);
+    throw new ApiError(
+      `Unable to reach the car wash API at ${API_URL}. Check that the backend is running and NEXT_PUBLIC_API_URL points to it. Details: ${details}`,
+      0,
+    );
+  }
 
   const body = (await response
     .json()

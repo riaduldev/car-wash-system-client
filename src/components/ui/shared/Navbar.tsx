@@ -46,7 +46,7 @@ function BookNowButton({
   return (
     <Button
       nativeButton={false}
-      render={<Link href={ROUTES.booking} onClick={onClick} />}
+      render={<Link href={ROUTES.services} onClick={onClick} />}
       className={cn(
         "h-10 rounded-lg bg-brand px-5 text-sm font-semibold text-zinc-900 shadow-sm transition-all",
         "hover:bg-brand-dark hover:shadow active:scale-[0.98]",

@@ -1,269 +1,392 @@
-# Car Wash System — Client
+# 🚗 Car Wash System — Client
 
-A Next.js web application for a car wash booking system. This frontend provides the public website, authentication pages, role-based dashboards, and the Stripe checkout flow for the Car Wash System project.
+A modern, responsive car wash booking platform built with **Next.js, TypeScript, Tailwind CSS, and Better Auth**. Customers can explore car wash services, book appointments, make secure online payments, and manage their bookings through dedicated dashboards.
 
-> This repository contains the **client** (Next.js). The backend API lives in the companion server repository: [car-wash-system-server](https://github.com/riaduldev/car-wash-system-server).
+> This repository contains the **frontend application**. The backend API is maintained separately in the [Car Wash System Server](https://github.com/riaduldev/car-wash-system-server) repository.
 
-## Project Overview
+---
 
-The Car Wash System supports three roles:
+## 📌 Table of Contents
 
-- **Customer (`user`)** — browses services, books a wash, pays online, and views their own bookings/profile.
-- **Branch Manager (`branchManager`)** — manages services and views bookings/reports for their assigned branch.
-- **Admin (`admin`)** — manages users, views services/branches/bookings/reports, and accesses admin settings.
+- [Project Overview](#-project-overview)
+- [Live Demo](#-live-demo)
+- [Key Features](#-key-features)
+- [User Roles](#-user-roles--permissions)
+- [Screenshots](#-screenshots)
+- [Technology Stack](#-technology-stack)
+- [Installation & Setup](#-installation--setup)
+- [Environment Variables](#-environment-variables)
+- [Project Structure](#-project-structure)
+- [API Integration](#-api-integration)
+- [Authentication & Security](#-authentication--security)
+- [Database Structure](#-database-structure)
+- [Available Scripts](#-available-scripts)
+- [Future Improvements](#-future-improvements)
+- [License](#-license)
+- [Author](#-author)
 
-The client uses **Better Auth** for authentication and session management, then sends a JWT access token to the Express backend for protected API requests.
+---
 
-## Live Demo & Repository Links
+## 📖 Project Overview
 
-- **Client repository:** https://github.com/riaduldev/car-wash-system-client
-- **Server repository:** https://github.com/riaduldev/car-wash-system-server
-- **Live demo:** Not configured in this repository.
+Car Wash System is a full-stack web application designed to simplify car wash service discovery, booking, and payment management.
 
-## Key Features
+The platform provides three dedicated user roles with separate dashboards and role-based permissions.
 
-### Public Website
-- Home page with hero, features, featured services, how-it-works, branches, and CTA sections.
-- Services listing page with branch filtering (`/services?branch=...`).
-- Service details page (`/services/[id]`).
-- Compare services page (`/compare`) with side-by-side comparison.
-- About page (`/about`).
-- Responsive navbar/header and a custom 404 page.
+The frontend uses **Better Auth** for authentication and session management, while JWT access tokens are used to securely communicate with the Express.js backend.
 
-### Authentication
-- Email/password registration and login.
-- Google sign-in.
-- Session-aware account menu (login/register or profile/dashboard/sign out).
-- Auth success toast flow after login/registration.
+### Project Highlights
 
-### Booking & Payment
-- Booking page (`/booking/[id]`) showing service details and signed-in user details.
-- Stripe Checkout redirect for payment.
-- Booking success/cancel pages.
-- Success/cancel pages sync booking status with the backend.
+- Service discovery with branch-based filtering.
+- Online booking and Stripe Checkout integration.
+- Role-based dashboards and access control.
+- Dedicated management interfaces for customers, branch managers, and administrators.
+- Responsive user interface for desktop, tablet, and mobile devices.
 
-### Role-Based Dashboard
-- Dashboard entry (`/dashboard`) redirects to the signed-in user's role dashboard.
-- Server-side role guards for dashboard pages.
-- **Customer dashboard:** overview, bookings, profile.
-- **Branch manager dashboard:** overview, bookings, services (add/delete), reports, profile.
-- **Admin dashboard:** overview, bookings, services (delete), users (role/branch update), branches, reports, settings, profile.
+---
 
-### Profile Management
-- Profile summary (name, email, role, branch).
+## 🌐 Live Demo & Repositories
+
+| Resource | Link |
+|---|---|
+| Live Website | [Car Wash System](https://car-wash-system-client.vercel.app) |
+| Client Repository | [GitHub](https://github.com/riaduldev/car-wash-system-client) |
+| Server Repository | [GitHub](https://github.com/riaduldev/car-wash-system-server) |
+
+---
+
+## ✨ Key Features
+
+### 🌍 Public Website
+- Modern homepage with hero, features, featured services, branches, and CTA sections.
+- Browse available car wash services.
+- Filter services by branch.
+- View detailed service information.
+- Compare multiple services side by side.
+- About page and responsive navigation.
+- Custom 404 page.
+
+### 🔐 Authentication
+- Email and password registration.
+- Secure login and logout.
+- Google OAuth authentication.
+- Session management with Better Auth.
+- Dynamic account menu based on authentication status.
+
+### 📅 Booking & Payment
+- Service-specific booking pages.
+- Display selected service and customer information.
+- Stripe Checkout integration.
+- Booking success and cancellation pages.
+- Backend booking status synchronization after payment.
+
+### 📊 Role-Based Dashboard
+- Dedicated dashboards for each user role.
+- Dashboard access protection.
+- Role-specific navigation and permissions.
+- Booking and service management.
+- Overview and reporting interfaces.
+
+### 👤 Profile Management
+- View profile information.
 - Update name and profile image URL.
 - Update email address.
 - Change password.
+- View assigned role and branch information.
 
-## Technology Stack
+---
+
+## 👥 User Roles & Permissions
+
+| Role | Permissions |
+|---|---|
+| Customer (`user`) | Browse services, create bookings, make payments, view personal bookings, manage profile. |
+| Branch Manager (`branchManager`) | Manage branch services, view branch bookings, access reports, manage profile. |
+| Admin (`admin`) | Manage users, update roles and branches, manage services, view bookings, branches, reports, and settings. |
+
+---
+
+## 🛠️ Technology Stack
 
 ### Frontend
-- **Next.js 16** (App Router, Turbopack)
-- **React 19**
-- **TypeScript**
-- **Tailwind CSS v4**
-- **shadcn/ui** + **Base UI** components
-- **Lucide React** icons
+- **Next.js 16** – React framework with App Router.
+- **React 19** – UI library.
+- **TypeScript** – Type safety.
+- **Tailwind CSS v4** – Styling.
+- **shadcn/ui & Base UI** – UI components.
+- **Lucide React** – Icons.
 
-### Auth & Data
-- **Better Auth** (email/password + Google, JWT plugin)
-- **MongoDB** (Better Auth MongoDB adapter, same database used by the server)
-- **Stripe Checkout** (via backend checkout session)
+### Authentication & Database
+- **Better Auth** – Authentication and session management.
+- **MongoDB** – Database.
+- **JWT** – Secure backend API authentication.
 
-### Tooling
+### Payment Integration
+- **Stripe Checkout** – Online payment processing.
+
+### Development Tools
 - ESLint
-- TypeScript (`tsc --noEmit`)
+- npm
+- Git & GitHub
+- Vercel
 
-## Screenshots
+---
 
-No screenshots are stored in this repository. You can run the project locally and capture screenshots from these pages:
-
-- `/` (Home)
-- `/services` (Services)
-- `/compare` (Compare)
-- `/booking/[id]` (Booking)
-- `/dashboard/admin` (Admin dashboard, after admin login)
-
-## Installation & Setup Instructions
+## ⚙️ Installation & Setup
 
 ### Prerequisites
 
-- Node.js 20+ (recommended)
-- npm
-- MongoDB database (same database used by the server)
-- Running Car Wash backend server (`car-wash-system-server`)
-- Google OAuth credentials (for Google sign-in)
-- Stripe test keys (configured in the backend for payment)
+Make sure you have the following installed:
 
-### 1. Clone the repository
+- Node.js 20+
+- npm
+- MongoDB database
+- Git
+- Google OAuth credentials (for Google sign-in)
+- Running Car Wash System backend server
+
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/riaduldev/car-wash-system-client.git
+
 cd car-wash-system-client
 ```
 
-### 2. Install dependencies
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-### 3. Configure environment variables
+### 3. Configure Environment Variables
 
-Create a `.env` file in the project root. You can start from `.env.example`:
+Create a `.env` file in the project root.
+
+You can use `.env.example` as a reference.
 
 ```bash
 cp .env.example .env
 ```
 
-Then fill in the real values (see [Environment Variables](#environment-variables-envexample)).
+Add the required environment variables.
 
-### 4. Run the development server
+See the [Environment Variables](#-environment-variables) section.
+
+### 4. Start Development Server
 
 ```bash
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000).
+Open your browser:
 
-### 5. Build for production
+```text
+http://localhost:3000
+```
+
+### 5. Build for Production
 
 ```bash
 npm run build
+```
+
+Start the production server:
+
+```bash
 npm run start
 ```
 
-## Environment Variables (`.env.example`)
+---
 
-The client uses the following variables:
+## 🔑 Environment Variables
+
+Create a `.env` file with the following configuration:
 
 ```env
 # Better Auth
-BETTER_AUTH_SECRET=your_better_auth_secret_here
+BETTER_AUTH_SECRET=your_better_auth_secret
 BETTER_AUTH_URL=http://localhost:3000
 
-# MongoDB (same database as the server)
-MONGO_DB_URI=mongodb+srv://<user>:<password>@<cluster>/car-wash-system
+# MongoDB
+MONGO_DB_URI=your_mongodb_connection_string
 
 # Google OAuth
-GOOGLE_CLIENT_ID=your_google_client_id_here
-GOOGLE_CLIENT_SECRET=your_google_client_secret_here
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
 
-# Backend API URL
+# Backend API
 NEXT_PUBLIC_API_URL=http://localhost:5000
 ```
 
+### Variable Description
+
 | Variable | Description |
 |---|---|
-| `BETTER_AUTH_SECRET` | Secret used by Better Auth. |
-| `BETTER_AUTH_URL` | Base URL of the client app (Better Auth URL / JWKS issuer context). |
-| `MONGO_DB_URI` | MongoDB connection string for the `car-wash-system` database. |
+| `BETTER_AUTH_SECRET` | Secret key used by Better Auth. |
+| `BETTER_AUTH_URL` | Base URL of the frontend application. |
+| `MONGO_DB_URI` | MongoDB connection string. |
 | `GOOGLE_CLIENT_ID` | Google OAuth client ID. |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth client secret. |
-| `NEXT_PUBLIC_API_URL` | Backend API base URL (Express server). |
+| `NEXT_PUBLIC_API_URL` | Express backend API base URL. |
 
-## Project Structure
+> **Security:** Never commit your actual `.env` file or expose secret keys in public repositories.
+
+---
+
+## 📁 Project Structure
 
 ```text
-src/
-├── app/
-│   ├── (auth)/                 # Login/register pages
-│   ├── (dashboard)/            # Role-based dashboard routes
-│   │   └── dashboard/
-│   │       ├── admin/          # Admin pages
-│   │       ├── branchManager/  # Branch manager pages
-│   │       └── user/           # Customer pages
-│   ├── (root)/                 # Public pages (home, services, compare, about, booking)
-│   └── api/auth/[...all]/      # Better Auth route handler
-├── components/
-│   ├── auth/                   # Auth forms/UI
-│   ├── dashboard/              # Dashboard views (admin/branchManager/shared/profile)
-│   ├── home/                   # Home page sections
-│   ├── services/               # Public service components
-│   └── ui/                     # Shared UI components
-├── lib/
-│   ├── actions/                # Server actions (mutations)
-│   ├── api/                    # Backend API fetch helpers (GET/mutations helpers)
-│   ├── auth.ts                 # Better Auth server config
-│   ├── auth-client.ts          # Better Auth client
-│   ├── dashboard-navigation.ts # Dashboard route/nav config
-│   ├── dashboard-session.ts    # Server-side dashboard guards
-│   └── roles.ts                # Role constants/helpers
+car-wash-system-client/
+│
+├── public/
+│   ├── images/
+│   └── screenshots/
+│
+├── src/
+│   ├── app/
+│   │   ├── (auth)/
+│   │   ├── (dashboard)/
+│   │   │   └── dashboard/
+│   │   │       ├── admin/
+│   │   │       ├── branchManager/
+│   │   │       └── user/
+│   │   │
+│   │   ├── (root)/
+│   │   └── api/
+│   │       └── auth/
+│   │
+│   ├── components/
+│   │   ├── auth/
+│   │   ├── dashboard/
+│   │   ├── home/
+│   │   ├── services/
+│   │   └── ui/
+│   │
+│   └── lib/
+│       ├── actions/
+│       ├── api/
+│       ├── auth.ts
+│       ├── auth-client.ts
+│       ├── dashboard-navigation.ts
+│       ├── dashboard-session.ts
+│       └── roles.ts
+│
+├── .env.example
+├── package.json
+├── tsconfig.json
+└── README.md
 ```
 
-## API Documentation (Client ↔ Server)
+---
 
-The client uses its own Better Auth endpoint and calls the Express backend for business data.
+## 🔗 API Integration
 
-### Client Auth Endpoint (Next.js)
+The frontend communicates with the Express.js backend for application data and business operations.
+
+### Authentication Endpoint
 
 | Method | Endpoint | Description |
 |---|---|---|
-| `GET/POST` | `/api/auth/*` | Better Auth handler (`/api/auth/[...all]`) |
+| GET/POST | `/api/auth/*` | Better Auth authentication handler. |
 
-### Backend Endpoints Used by the Client
+### Backend API Endpoints
 
-| Method | Endpoint | Auth | Used For |
+| Method | Endpoint | Authentication | Description |
 |---|---|---|---|
-| `GET` | `/services` | Public | Load services list/details (details are resolved from list) |
-| `POST` | `/services` | JWT + role (`branchManager`, `admin`) | Create service |
-| `DELETE` | `/services/:id` | JWT + role (`branchManager`, `admin`) | Delete service |
-| `POST` | `/payments/create-checkout-session` | JWT | Start Stripe checkout and create pending booking |
-| `POST` | `/payments/verify-session` | JWT | Verify Stripe session on success page |
-| `POST` | `/payments/cancel-session` | JWT | Mark cancelled checkout session |
-| `GET` | `/bookings` | JWT | Load role-scoped bookings |
-| `GET` | `/users` | JWT + role (`admin`) | Load users list (admin dashboard) |
-| `PATCH` | `/users/:id/role` | JWT + role (`admin`) | Update user role/branch |
+| GET | `/services` | Public | Retrieve services. |
+| POST | `/services` | JWT + Role | Create a service. |
+| DELETE | `/services/:id` | JWT + Role | Delete a service. |
+| POST | `/payments/create-checkout-session` | JWT | Create Stripe checkout session. |
+| POST | `/payments/verify-session` | JWT | Verify payment session. |
+| POST | `/payments/cancel-session` | JWT | Cancel booking/payment session. |
+| GET | `/bookings` | JWT | Retrieve bookings. |
+| GET | `/users` | Admin | Retrieve users. |
+| PATCH | `/users/:id/role` | Admin | Update user role and branch. |
 
-> Note: The backend also exposes additional endpoints (for example Stripe webhook). See the server repository for full backend documentation.
+For complete backend documentation, visit the [Server Repository](https://github.com/riaduldev/car-wash-system-server).
 
-## Authentication & Security
+---
 
-- **Better Auth** handles sign-up/sign-in/session management.
-- Supported auth methods: **email/password** and **Google OAuth**.
-- User roles are stored in the Better Auth `user` record (`user`, `branchManager`, `admin`).
-- `role` and `branch` are configured as server-controlled fields (`input: false`) in Better Auth config.
-- Dashboard pages use server-side guards (`requireDashboardUser` / `requireDashboardRole`).
-- Protected backend requests include a JWT access token (`Authorization: Bearer <token>`).
-- The client gets the token via Better Auth JWT client/plugin flow.
-- Sensitive secrets are stored in `.env` (not committed). `.env.example` is provided.
+## 🔒 Authentication & Security
 
-## Database Structure
+- Better Auth handles user registration, login, and session management.
+- Supports email/password and Google OAuth authentication.
+- JWT tokens authenticate protected backend API requests.
+- Express middleware verifies JWT signatures.
+- Role-based authorization protects restricted operations.
+- Server-side dashboard guards prevent unauthorized dashboard access.
+- User roles and branch fields are configured as server-controlled fields.
+- Environment variables protect sensitive credentials.
 
-The project uses MongoDB database: `car-wash-system`.
+---
 
-### Better Auth Collections (managed by Better Auth)
-- `user` (includes role/branch fields)
-- `session`
-- `account`
-- `verification`
+## 🗄️ Database Structure
 
-### Application Collections (used by backend)
-- `services`
-- `bookings`
+The application uses MongoDB with the database name:
 
-> The client reads/writes application data through the backend API (except Better Auth's own adapter/route behavior).
-
-## Available Scripts
-
-```bash
-npm run dev    # Start development server
-npm run build  # Build for production
-npm run start  # Start production server
-npm run lint   # Run ESLint
+```text
+car-wash-system
 ```
 
-## Future Improvements
+### Better Auth Collections
 
-- Add service edit/update UI (backend PATCH endpoint support).
-- Add branch-scoped service filtering in backend/admin/manager views where needed.
-- Add pagination/search for services, bookings, and users.
-- Persist phone number during registration (field is currently not stored in Better Auth config).
-- Add automated tests (unit/integration/e2e).
-- Add screenshots and deployment URL documentation.
+| Collection | Purpose |
+|---|---|
+| `user` | User information, roles, and branch assignments. |
+| `session` | User session management. |
+| `account` | Authentication provider accounts. |
+| `verification` | Verification-related records. |
 
-## License & Author
+### Application Collections
 
-- **License:** No license file is currently included in this repository.
-- **Author:** [riaduldev](https://github.com/riaduldev)
-- **Project:** Car Wash System (Client) — with backend companion repo [car-wash-system-server](https://github.com/riaduldev/car-wash-system-server)
+| Collection | Purpose |
+|---|---|
+| `services` | Car wash service information. |
+| `bookings` | Customer booking and payment information. |
+
+Application data is accessed through the backend API.
+
+---
+
+## 📜 Available Scripts
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start development server. |
+| `npm run build` | Build production application. |
+| `npm run start` | Start production server. |
+| `npm run lint` | Run ESLint. |
+
+---
+
+## 🚀 Future Improvements
+
+- Add service editing functionality.
+- Improve service and booking search and filtering.
+- Implement pagination for large datasets.
+- Add automated unit and integration tests.
+- Improve reporting and analytics.
+- Expand profile management functionality.
+
+---
+
+## 📄 License
+
+No license file is currently included in this repository.
+
+---
+
+## 👨‍💻 Author
+
+**Riadul Islam**
+
+- GitHub: [@riaduldev](https://github.com/riaduldev)
+- LinkedIn: [riaduldev](https://linkedin.com/in/riaduldev365)
+- Portfolio: [riaduldev.vercel.app](https://riaduldev.vercel.app)
+
+---
+
+<p align="center">
+  Built with ❤️ by <a href="https://github.com/riaduldev">Riadul Islam</a>
+</p>

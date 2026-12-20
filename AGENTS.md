@@ -245,7 +245,8 @@ Server:
 - Express payments module: `POST /payments/create-checkout-session`
   creates a pending booking + a Stripe Checkout session and returns the
   checkout URL (Stripe session id stored on the booking; the signed-in
-  user's email is prefilled on the Stripe page)
+  user's email is prefilled on the Stripe page; one pending/paid booking
+  per user + service - duplicates get a 409)
 - `POST /payments/webhook`: verifies the Stripe signature with the raw
   body and marks the booking paid/confirmed (or cancelled when expired)
 - Client Stripe flow: Pay Now starts a checkout session and redirects to
@@ -260,10 +261,12 @@ Server:
 - Payment return flow: `POST /payments/verify-session` (success page)
   syncs the booking with Stripe, `POST /payments/cancel-session` (cancel
   page) marks it cancelled - so a paid booking never stays pending
+- Admin user management: `GET /users` and `PATCH /users/:id/role`
+  (admin only, role + branch rules, self-change blocked) and the admin
+  users page with role badges, summary counts and a change-role dialog
 
 ### Pending
 - Service CRUD API with branch-manager scoping (update/delete)
-- Admin user management API/UI (role + branch assignment)
 - Real dashboard pages (currently placeholders)
 - Public pages `/about`, `/compare` (linked in the navbar but not
   created yet -> 404). `/services`, `/services/[id]` and
@@ -336,7 +339,6 @@ Server:
 
 ## Next recommended task
 
-Admin user management: `GET /users` and `PATCH /users/:id/role` on the
-Express API (admin only, sets role + branch together) plus the admin
-dashboard users page. This replaces manual MongoDB edits for assigning
-the branch manager role.
+Service management: `PATCH /services/:id` and `DELETE /services/:id` on
+the Express API (branch manager = own branch, admin = any) plus edit and
+delete actions in the branch manager services table.

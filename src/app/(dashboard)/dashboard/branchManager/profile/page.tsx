@@ -1,8 +1,5 @@
-import DashboardSectionPage from "@/components/dashboard/shared/DashboardSectionPage";
-import { getDashboardSection } from "@/lib/dashboard-navigation";
+import DashboardProfile from "@/components/dashboard/shared/profile/DashboardProfile";
 
 export default function BranchManagerProfilePage() {
-  return (
-    <DashboardSectionPage section={getDashboardSection("branchManager", "profile")} />
-  );
+  return <DashboardProfile role="branchManager" />;
 }

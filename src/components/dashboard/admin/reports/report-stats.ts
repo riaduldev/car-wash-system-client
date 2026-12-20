@@ -25,6 +25,7 @@ export type ReportStats = {
 export function buildReportStats(
   services: Service[],
   bookings: Booking[],
+  branches: readonly string[] = BRANCHES,
 ): ReportStats {
   const sortedBookings = [...bookings].sort((a, b) => {
     const aTime = a.createdAt ? new Date(a.createdAt).getTime() : 0;
@@ -32,7 +33,7 @@ export function buildReportStats(
     return bTime - aTime;
   });
 
-  const branchRows: BranchReportRow[] = BRANCHES.map((branch) => {
+  const branchRows: BranchReportRow[] = branches.map((branch) => {
     const branchBookings = bookings.filter((booking) => booking.branch === branch);
 
     return {

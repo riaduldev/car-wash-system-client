@@ -34,6 +34,7 @@ import type { Service } from "@/lib/api/services";
 import type { Branch } from "@/lib/branches";
 import { getDashboardSection } from "@/lib/dashboard-navigation";
 import AddServiceDialog from "./AddServiceDialog";
+import DeleteServiceButton from "@/components/dashboard/shared/DeleteServiceButton";
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -117,6 +118,7 @@ export default function BranchManagerServicesView({
                     Duration
                   </TableHead>
                   <TableHead className="hidden md:table-cell">Created</TableHead>
+                  <TableHead className="text-right">Action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -146,6 +148,12 @@ export default function BranchManagerServicesView({
                       {service.createdAt
                         ? format(new Date(service.createdAt), "d MMM yyyy")
                         : "—"}
+                    </TableCell>
+                    <TableCell className="text-right">
+                      <DeleteServiceButton
+                        serviceId={service._id}
+                        serviceName={service.name}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

@@ -1,4 +1,4 @@
-"use server";
+﻿"use server";
 
 /**
  * Server actions = mutable API calls.
@@ -90,4 +90,34 @@ export async function createService(
   revalidatePath(getDashboardSection("branchManager", "services").href);
 
   return result;
+}
+
+/** DELETE /services/:id - admin or branch manager (server enforces branch rules). */
+export async function deleteService(serviceId: string): Promise<void> {
+  const session = await auth.api.getSession({ headers: await headers() });
+
+  if (!session?.user) {
+    throw new Error("You must be signed in.");
+  }
+
+  const role = normalizeUserRole(session.user.role);
+  if (role !== "admin" && role !== "branchManager") {
+    throw new Error("You do not have permission to delete services.");
+  }
+
+  const token = await getAuthToken();
+  if (!token) {
+    throw new Error("Your session expired. Please log in again.");
+  }
+
+  await apiFetch<{ _id: string }>(
+    `/services/${serviceId}`,
+    { method: "DELETE" },
+    token,
+  );
+
+  // Refresh both dashboards where services are shown.
+  revalidatePath(getDashboardSection("admin", "services").href);
+  revalidatePath(getDashboardSection("branchManager", "services").href);
+  revalidatePath("/services");
 }

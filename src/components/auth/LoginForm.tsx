@@ -1,12 +1,6 @@
 "use client";
 
-/**
- * Login form (static UI for now).
- *
- * handleSubmit() below is intentionally a stub: validate the values,
- * show a loading state, then — where marked TODO — call your real
- * auth API. Nothing here talks to a server yet.
- */
+/** Login form with email/password and Google sign-in. */
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";

@@ -24,8 +24,7 @@ async function ServicesContent() {
   let error: string | null = null;
 
   try {
-    // TODO(backend): filter by the manager's branch once the API
-    // enforces it with middleware. For now every service is shown.
+    // Load all services for now. Backend middleware can scope this by branch later.
     services = await getServices();
   } catch (cause) {
     error = cause instanceof Error ? cause.message : "Could not load services.";

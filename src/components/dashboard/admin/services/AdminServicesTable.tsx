@@ -24,6 +24,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { Service } from "@/lib/api/services";
+import DeleteServiceButton from "@/components/dashboard/shared/DeleteServiceButton";
 
 const priceFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
@@ -34,7 +35,7 @@ type AdminServicesTableProps = {
   services: Service[];
 };
 
-/** Read-only list of all services for the admin dashboard. */
+/** List of all services for admin, with delete action. */
 export default function AdminServicesTable({ services }: AdminServicesTableProps) {
   return (
     <Card>
@@ -69,6 +70,7 @@ export default function AdminServicesTable({ services }: AdminServicesTableProps
                 <TableHead className="hidden sm:table-cell">Duration</TableHead>
                 <TableHead className="hidden md:table-cell">Created by</TableHead>
                 <TableHead className="hidden lg:table-cell">Created</TableHead>
+                <TableHead className="text-right">Action</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -96,6 +98,12 @@ export default function AdminServicesTable({ services }: AdminServicesTableProps
                     {service.createdAt
                       ? format(new Date(service.createdAt), "d MMM yyyy")
                       : "—"}
+                  </TableCell>
+                  <TableCell className="text-right">
+                    <DeleteServiceButton
+                      serviceId={service._id}
+                      serviceName={service.name}
+                    />
                   </TableCell>
                 </TableRow>
               ))}

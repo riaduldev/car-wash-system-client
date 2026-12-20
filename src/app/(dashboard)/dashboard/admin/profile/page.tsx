@@ -1,8 +1,5 @@
-import DashboardSectionPage from "@/components/dashboard/shared/DashboardSectionPage";
-import { getDashboardSection } from "@/lib/dashboard-navigation";
+import DashboardProfile from "@/components/dashboard/shared/profile/DashboardProfile";
 
 export default function AdminProfilePage() {
-  return (
-    <DashboardSectionPage section={getDashboardSection("admin", "profile")} />
-  );
+  return <DashboardProfile role="admin" />;
 }

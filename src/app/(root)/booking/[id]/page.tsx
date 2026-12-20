@@ -12,6 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ROUTES } from "@/components/ui/shared/site-navigation";
 import { auth } from "@/lib/auth";
+import { getBookings } from "@/lib/api/bookings";
 import { getServiceById } from "@/lib/api/services";
 import { getInitials } from "@/lib/initials";
 
@@ -47,6 +48,9 @@ async function BookingDetails({ params }: { params: Promise<{ id: string }> }) {
   // Who is booking? The session is read on the server.
   const session = await auth.api.getSession({ headers: await headers() });
   const user = session?.user ?? null;
+
+  // Ek service er jonno ekbar i pay kora jabe - active booking ache kina.
+  const existingBooking = user ? await findActiveBooking(service._id) : null;
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
@@ -159,7 +163,25 @@ async function BookingDetails({ params }: { params: Promise<{ id: string }> }) {
         )}
 
         <div className="mt-5">
-          {user ? (
+          {existingBooking ? (
+            <div className="space-y-3 rounded-lg border bg-muted/40 p-3 text-sm">
+              <p className="font-medium">
+                You already have a booking for this service.
+              </p>
+              <p className="text-muted-foreground">
+                Payment: {existingBooking.paymentStatus} · Booking:{" "}
+                {existingBooking.bookingStatus}
+              </p>
+              <Button
+                variant="outline"
+                className="w-full"
+                nativeButton={false}
+                render={<Link href={ROUTES.dashboard} />}
+              >
+                View my bookings
+              </Button>
+            </div>
+          ) : user ? (
             <PayButton serviceId={service._id} />
           ) : (
             <Button
@@ -179,6 +201,24 @@ async function BookingDetails({ params }: { params: Promise<{ id: string }> }) {
       </aside>
     </div>
   );
+}
+
+/** The user's active (not cancelled) booking for a service, if any. */
+async function findActiveBooking(serviceId: string) {
+  try {
+    const bookings = await getBookings();
+    return (
+      bookings.find(
+        (booking) =>
+          booking.serviceId === serviceId &&
+          booking.paymentStatus !== "cancelled",
+      ) ?? null
+    );
+  } catch {
+    // If the list fails, let the payment page handle it - the API still
+    // refuses a duplicate checkout.
+    return null;
+  }
 }
 
 function BookingSkeleton() {

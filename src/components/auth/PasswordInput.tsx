@@ -8,7 +8,6 @@
 
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import {
   Field,
   FieldDescription,
@@ -68,21 +67,20 @@ export default function PasswordInput({
           aria-describedby={describedBy}
           className="h-11 pr-11"
         />
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="icon"
           onClick={() => setIsVisible((visible) => !visible)}
           aria-label={isVisible ? "Hide password" : "Show password"}
           aria-pressed={isVisible}
-          className="absolute top-1/2 right-1 size-9 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+          disabled={disabled}
+          className="absolute top-1/2 right-1 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
         >
           {isVisible ? (
             <EyeOff className="size-4.5" aria-hidden />
           ) : (
             <Eye className="size-4.5" aria-hidden />
           )}
-        </Button>
+        </button>
       </div>
 
       {description && (

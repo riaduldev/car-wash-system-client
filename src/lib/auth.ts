@@ -3,10 +3,11 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { BRANCHES } from "./branches";
-import { tr } from "date-fns/locale";
 
 const client = new MongoClient(process.env.MONGO_DB_URI as string);
 const db = client.db("car-wash-system");
+
+export { db };
 
 export const auth = betterAuth({
   user: {
@@ -36,6 +37,12 @@ export const auth = betterAuth({
         defaultValue: null,
       },
     },
+    // Allow users to change their own email from the profile page.
+    // No mailer is configured, so unverified users can update directly.
+    changeEmail: {
+      enabled: true,
+      updateEmailWithoutVerification: true,
+    },
   },
   emailAndPassword: {
     enabled: true,
@@ -58,7 +65,9 @@ export const auth = betterAuth({
     cookieCache: {
       enabled: true,
       strategy: "jwt",
-      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
-    }
-  }
+      // Better Auth expects SECONDS here. Keep it short: the cached
+      // session also caches the role, so a long value hides role changes.
+      maxAge: 5 * 60, // 5 minutes
+    },
+  },
 });

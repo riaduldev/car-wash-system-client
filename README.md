@@ -55,6 +55,22 @@ The frontend uses **Better Auth** for authentication and session management, whi
 
 ---
 
+## 🔐 Demo Login Credentials
+
+You can use the following demo accounts to explore the platform with different role-based permissions.
+
+### 👑 Admin
+- **Email:** sylijicy@mailinator.com
+- **Password:** `Pa$$w0rd!`
+
+### 🏢 Branch Manager
+- **Email:** synowijok@mailinator.com
+- **Password:** `Pa$$w0rd!`
+
+### 👤 User
+- **Email:** qorozobol@mailinator.com
+- **Password:** `Pa$$w0rd!`
+
 ## ✨ Key Features
 
 ### 🌍 Public Website

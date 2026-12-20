@@ -3,6 +3,7 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { BRANCHES } from "./branches";
+import { tr } from "date-fns/locale";
 
 const client = new MongoClient(process.env.MONGO_DB_URI as string);
 const db = client.db("car-wash-system");
@@ -53,4 +54,11 @@ export const auth = betterAuth({
    * /api/auth/jwks). The default payload is the user object plus `sub`.
    */
   plugins: [jwt()],
+  session: {
+    cookieCache: {
+      enabled: true,
+      strategy: "jwt",
+      maxAge: 1000 * 60 * 60 * 24 * 7, // 7 days
+    }
+  }
 });
